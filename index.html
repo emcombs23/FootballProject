@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Final Data Scatter Plot</title>
+  <style>
+    :root{--bg:#fafafa;--muted:#666;--accent:#1f77b4}
+    *{box-sizing:border-box}
+    body{font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif;margin:0;background:var(--bg);color:#111}
+    main{max-width:980px;margin:28px auto;padding:18px;background:#fff;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,0.06)}
+    h1{font-size:1.25rem;margin:0 0 14px}
+    .controls{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+    label{color:var(--muted)}
+    select{padding:6px 8px;border-radius:6px;border:1px solid #ddd}
+    #chart-wrap{border:1px solid #eee;padding:12px;border-radius:6px;background:linear-gradient(180deg,#fff,#fbfbfb)}
+    svg{display:block;max-width:100%}
+    .hint{color:var(--muted);font-size:0.9rem;margin-top:12px}
+    #tooltip{position:fixed;pointer-events:none;background:#111;color:#fff;padding:8px 10px;border-radius:6px;font-size:0.85rem;opacity:0;transform:translate(-50%,-140%);transition:opacity 0.12s ease}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Wins vs Metric (finalData.csv)</h1>
+
+    <div class="controls">
+      <label for="x-select">X axis:</label>
+      <select id="x-select" aria-label="Choose X axis metric"></select>
+    </div>
+
+    <div id="chart-wrap" style="display:flex;gap:16px;align-items:flex-start;">
+      <div style="flex:1;min-width:520px;">
+        <svg id="scatter" width="900" height="560" aria-label="Scatter plot"></svg>
+      </div>
+      <aside id="regression-panel" style="width:320px;flex:0 0 320px;">
+        <h3 style="margin-top:0;margin-bottom:8px;font-size:1rem">R² vs Wins</h3>
+        <div id="regression-table-wrap" style="max-height:480px;overflow:auto;border:1px solid #eee;border-radius:6px;padding:8px;background:#fff">
+          <table id="regression-table" style="width:100%;border-collapse:collapse;font-size:0.95rem">
+            <thead>
+              <tr><th style="text-align:left;padding:6px 8px;border-bottom:1px solid #f0f0f0">Metric</th><th style="text-align:right;padding:6px 8px;border-bottom:1px solid #f0f0f0">R²</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p style="margin-top:8px;color:var(--muted);font-size:0.85rem">Click a row to select that metric as the X axis.</p>
+      </aside>
+    </div>
+
+    <h2 style="margin-top:18px">Project Explanation</h2>
+
+    <p class="hint"></p>
+      <div id="project-explanation">
+        <p><strong>Github repository:</strong> <a href="https://github.com/emcombs23/FootballProject" target="_blank" rel="noopener">https://github.com/emcombs23/FootballProject</a></p>
+
+        <p><strong>Scraping scripts:</strong><br>
+          <a href="https://colab.research.google.com/drive/1lYNELKXzQK3fXF7FZo3-DgUZj4YukDv6?usp=sharing" target="_blank" rel="noopener">https://colab.research.google.com/drive/1lYNELKXzQK3fXF7FZo3-DgUZj4YukDv6?usp=sharing</a><br>
+          <a href="https://colab.research.google.com/drive/1lzaScqqivXzr2HGzIFFG6Ds6VuNUNMUr?usp=sharing" target="_blank" rel="noopener">https://colab.research.google.com/drive/1lzaScqqivXzr2HGzIFFG6Ds6VuNUNMUr?usp=sharing</a><br>
+          <a href="https://colab.research.google.com/drive/1w0K3WKdYe2_00S8-vgJvV2xWVobQKn0P?usp=sharing" target="_blank" rel="noopener">https://colab.research.google.com/drive/1w0K3WKdYe2_00S8-vgJvV2xWVobQKn0P?usp=sharing</a><br>
+          <a href="https://colab.research.google.com/drive/1a2c0BmCyHbHtcOfAVhRyANsVLTldAXC4?usp=sharing" target="_blank" rel="noopener">https://colab.research.google.com/drive/1a2c0BmCyHbHtcOfAVhRyANsVLTldAXC4?usp=sharing</a>
+        </p>
+
+        <p>For this project, I wanted to see the correlation between wins and a variety of NFL stats. This would allow teams to know which areas to improve to get the most wins. I used four webpages to scrape the stats I wanted using <code>requests</code> and <code>BeautifulSoup</code>. The links to my scripts are above. I chose webpages based on whether they contained the stats I wanted and how easy they were to scrape.</p>
+        
+        <p><strong>URLs Scraped:</strong><br>
+          <a href="https://www.nfl.com/standings/league/2024/reg" target="_blank" rel="noopener">https://www.nfl.com/standings/league/2024/reg</a><br>
+          <a href="https://www.foxsports.com/nfl/team-stats?category=downs&season=2024&seasonType=reg" target="_blank" rel="noopener">https://www.foxsports.com/nfl/team-stats?category=downs&season=2024&seasonType=reg</a><br>
+          <a href="https://www.covers.com/sport/football/nfl/statistics/team-offense/2024-2025" target="_blank" rel="noopener">https://www.covers.com/sport/football/nfl/statistics/team-offense/2024-2025</a><br>
+          <a href="https://www.foxsports.com/nfl/team-stats?category=defense&season=2024&seasonType=reg" target="_blank" rel="noopener">https://www.foxsports.com/nfl/team-stats?category=defense&season=2024&seasonType=reg</a>
+        </p>
+
+        <pre style="background:#f7f7f7;border:1px solid #eee;padding:10px;border-radius:6px;overflow:auto"><code>import requests
+  from bs4 import BeautifulSoup
+  headers = {
+      "User-Agent": "ExampleWikiScraper/1.0 (https://githhub.com/emcombs23; emcombs.23.sv@gmail.com)",
+  }
+  page = requests.get('https://www.foxsports.com/nfl/team-stats?category=defense&season=2024&seasonType=reg', headers = headers).text
+  soup = BeautifulSoup(page, 'html.parser')
+  tables = soup.find_all('table')
+  headers = tables[0].find_all('th')
+  len(headers)
+  data = []
+  data.append([])
+  for header in headers:
+    print(header.text)
+    data[0].append(header.text.strip())
+   </code></pre>
+
+        <p>I wrote four SQL queries, one for each table to extract the stats I wanted to use in my webpage. I then used an AI prompt to write a final query that would merge the first four into a single output. The prompt was: <em>"Write a new query that merges these four queries. The columns to join the queries on are TEAMS, NFL Team, TEAM, TEAMS"</em> Using the output from this query, I exported a single table, finalData.csv, to be used for the web app.</p>
+
+        <pre style="background:#f7f7f7;border:1px solid #eee;padding:10px;border-radius:6px;overflow:auto"><code>select TEAMS,
+  	GP,
+      "3RD%" AS down3Pct,
+      CAST(PEN AS FLOATL)/17.0 AS PenaltyPerGame,
+      CAST("PEN YDS" AS FLOAT)/17.0 AS PenaltyYdsPerGame
+  from downsData;
+
+  SELECT "NFL Team", W
+  FROM winsData;
+
+  SELECT TEAM, "Yards/G" AS YardsPerGame, "Rush/G"AS RushYardsPerGame, "Pass/G" AS PassYardsPerGame, "Pts/G" AS PointsPerGame
+  from offensiveData;
+
+  SELECT TEAMS, "PA/G", "YDS/G", "PYDS/G", "RYDS/G", SCK
+  from defensiveData;
+
+  SELECT
+      COALESCE(w."NFL Team", o.TEAM, d.TEAMS, df.TEAMS) AS Team,
+      w.W AS Wins,
+      d."3RD%" AS down3Pct,
+      CAST(d.PEN AS REAL) / 17.0 AS PenaltyPerGame,
+      CAST(d."PEN YDS" AS REAL) / 17.0 AS PenaltyYdsPerGame,
+      o."Yards/G" AS YardsPerGame,
+      o."Rush/G" AS RushYardsPerGame,
+      o."Pass/G" AS PassYardsPerGame,
+      o."Pts/G" AS PointsPerGame,
+      df."PA/G" AS PointsAgainstPerGame,
+      o."Pts/G" - df."PA/G" AS PointsDiffPerGame,
+      df."YDS/G" AS YardsAgainstPerGame,
+      df."PYDS/G" AS PassYardsAgainstPerGame,
+      df."RYDS/G" AS RushYardsAgainstPerGame,
+      df.SCK AS Sacks
+      FROM winsData w
+      LEFT JOIN offensiveData o ON w."NFL Team" = o.TEAM
+      LEFT JOIN downsData d ON w."NFL Team" = d.TEAMS
+      LEFT JOIN defensiveData df ON w."NFL Team" = df.TEAMS
+      ORDER BY Team;
+   </code></pre>
+
+        <p>The web app allows users to select a statistic from either the dropdown or the regression table to see it in a scatter plot with wins on the Y axis. The table of R² values also shows numerically which stats best correlate with wins.</p>
+      </div>
+
+      <p class="hint">Tip: serve this folder with a static server (e.g. <code>python -m http.server</code>) and open <code>http://localhost:8000/</code>.</p>
+  </main>
+
+  <div id="tooltip" role="status" aria-hidden="true"></div>
+
+  <script>
+  // Single-file vanilla JS interactive scatter plot.
+  // Y axis = Wins. X axis selectable from other numeric columns in finalData.csv.
+
+  (function(){
+    const CSV_PATH = 'finalData.csv';
+    const xSelect = document.getElementById('x-select');
+    const svg = document.getElementById('scatter');
+    const tooltip = document.getElementById('tooltip');
+
+    fetch(CSV_PATH).then(r => r.text()).then(text => {
+      const data = parseCSV(text);
+      if(!data.length){ svg.textContent = 'No data found in finalData.csv'; return; }
+
+      // Detect numeric columns
+      const numericCols = detectNumericColumns(data).filter(c => c !== 'Wins' && c !== 'Team' && c !== 'TEAM' && c !== 'TEAMS');
+      if(numericCols.length === 0){ svg.textContent = 'No numeric columns available for X axis.'; return; }
+
+      // (dropdown will be populated below after computing R²)
+
+      // compute R^2 for each numeric column vs Wins
+      const rlist = numericCols.map(col => ({ col, r2: computeRSquared(data.map(d=>Number(d[col])), data.map(d=>Number(d['Wins'])) ) }));
+      rlist.sort((a,b) => b.r2 - a.r2);
+
+      // populate select (preserve original ordering in dropdown)
+      numericCols.forEach(col => {
+        const o = document.createElement('option'); o.value = col; o.textContent = col; xSelect.appendChild(o);
+      });
+
+      // render regression table
+      renderRegressionTable(rlist, xSelect);
+
+      // default selection: top R^2
+      xSelect.value = rlist[0].col || numericCols[0];
+
+      function update(){ drawScatter(svg, data, xSelect.value, 'Wins', tooltip); highlightSelectedRow(xSelect.value); }
+      xSelect.addEventListener('change', update);
+      // redraw on resize
+      window.addEventListener('resize', update);
+      update();
+    }).catch(err => { svg.textContent = 'Failed to load finalData.csv: ' + err; });
+
+    // --- helpers ---
+    function parseCSV(text){
+      const lines = text.split(/\r?\n/).filter(l => l.trim().length);
+      if(lines.length === 0) return [];
+      const header = splitCSVLine(lines[0]).map(h => h.trim());
+      const rows = [];
+      for(let i=1;i<lines.length;i++){
+        const parts = splitCSVLine(lines[i]);
+        if(parts.length === 0) continue;
+        const obj = {};
+        for(let j=0;j<header.length;j++) obj[header[j]] = (parts[j] !== undefined) ? parts[j].trim() : '';
+        rows.push(obj);
+      }
+      return rows;
+    }
+
+    function splitCSVLine(line){
+      const res = []; let cur = ''; let inQ = false;
+      for(let i=0;i<line.length;i++){ const ch = line[i];
+        if(ch === '"'){ if(inQ && line[i+1] === '"'){ cur += '"'; i++; } else { inQ = !inQ; } continue; }
+        if(ch === ',' && !inQ){ res.push(cur); cur = ''; continue; }
+        cur += ch;
+      }
+      res.push(cur); return res;
+    }
+
+    function detectNumericColumns(data){
+      if(!data || data.length===0) return [];
+      const keys = Object.keys(data[0]); const numeric = [];
+      keys.forEach(k => {
+        let allNum = true;
+        for(let i=0;i<data.length;i++){
+          const v = data[i][k]; if(v === '' || v === undefined) { allNum = false; break; }
+          if(isNaN(Number(v))) { allNum = false; break; }
+        }
+        if(allNum) numeric.push(k);
+      });
+      return numeric;
+    }
+
+    function computeRSquared(xArr, yArr){
+      let sx=0, sy=0, sxx=0, syy=0, sxy=0, m=0;
+      for(let i=0;i<xArr.length;i++){
+        const x = Number(xArr[i]); const y = Number(yArr[i]);
+        if(isNaN(x) || isNaN(y)) continue;
+        m++; sx += x; sy += y; sxx += x*x; syy += y*y; sxy += x*y;
+      }
+      if(m === 0) return 0;
+      const num = (m * sxy - sx * sy);
+      const den = Math.sqrt((m * sxx - sx * sx) * (m * syy - sy * sy));
+      if(den === 0) return 0;
+      const r = num / den;
+      return Math.max(0, Math.min(1, r*r));
+    }
+
+    function renderRegressionTable(rlist, selectEl){
+      const tbody = document.querySelector('#regression-table tbody'); tbody.innerHTML = '';
+      rlist.forEach(item => {
+        const tr = document.createElement('tr'); tr.style.cursor = 'pointer'; tr.dataset.col = item.col;
+        tr.addEventListener('click', ()=>{ selectEl.value = item.col; selectEl.dispatchEvent(new Event('change')); highlightSelectedRow(item.col); });
+        const td1 = document.createElement('td'); td1.textContent = item.col; td1.style.padding = '6px 8px';
+        const td2 = document.createElement('td'); td2.textContent = item.r2 === 0 ? '0.00' : item.r2.toFixed(3); td2.style.padding='6px 8px'; td2.style.textAlign='right';
+        tr.appendChild(td1); tr.appendChild(td2); tbody.appendChild(tr);
+      });
+      // initial highlight
+      highlightSelectedRow(selectEl.value);
+    }
+
+    function highlightSelectedRow(col){
+      const rows = document.querySelectorAll('#regression-table tbody tr');
+      rows.forEach(r => { if(r.dataset.col === col) { r.style.background = '#f0f8ff'; r.style.fontWeight = '600'; } else { r.style.background = ''; r.style.fontWeight = ''; } });
+    }
+
+    function drawScatter(svgEl, data, xKey, yKey, tooltipEl){
+      while(svgEl.firstChild) svgEl.removeChild(svgEl.firstChild);
+      const width = svgEl.clientWidth || +svgEl.getAttribute('width') || 900;
+      const height = svgEl.clientHeight || +svgEl.getAttribute('height') || 560;
+      const margin = {top:30,right:24,bottom:64,left:84};
+      const w = width - margin.left - margin.right;
+      const h = height - margin.top - margin.bottom;
+
+      const pts = data.map(d => ({ label: d['Team'] || d['TEAM'] || d['TEAMS'] || '', x: Number(d[xKey]), y: Number(d[yKey]), raw: d })).filter(p => !isNaN(p.x) && !isNaN(p.y));
+      if(pts.length === 0){ svgEl.textContent = 'No numeric data for selection.'; return; }
+
+      const xMin = Math.min(...pts.map(p=>p.x)); const xMax = Math.max(...pts.map(p=>p.x));
+      const yMin = Math.min(...pts.map(p=>p.y)); const yMax = Math.max(...pts.map(p=>p.y));
+      const xPad = (xMax - xMin) * 0.06 || 1; const yPad = (yMax - yMin) * 0.06 || 1;
+      const xScale = v => margin.left + ((v - (xMin - xPad)) / ((xMax + xPad) - (xMin - xPad))) * w;
+      const yScale = v => margin.top + h - ((v - (yMin - yPad)) / ((yMax + yPad) - (yMin - yPad))) * h;
+
+      const ns = 'http://www.w3.org/2000/svg';
+      // grid
+      const gGrid = document.createElementNS(ns,'g'); svgEl.appendChild(gGrid);
+      const xTicks = niceTicks(xMin,xMax,6); const yTicks = niceTicks(yMin,yMax,6);
+      xTicks.forEach(t => { const x = xScale(t); const L = document.createElementNS(ns,'line'); L.setAttribute('x1',x);L.setAttribute('x2',x);L.setAttribute('y1',margin.top);L.setAttribute('y2',margin.top+h);L.setAttribute('stroke','#eee');gGrid.appendChild(L); });
+      yTicks.forEach(t => { const y = yScale(t); const L = document.createElementNS(ns,'line'); L.setAttribute('x1',margin.left);L.setAttribute('x2',margin.left+w);L.setAttribute('y1',y);L.setAttribute('y2',y);L.setAttribute('stroke','#f4f4f4');gGrid.appendChild(L); });
+
+      // axes labels and ticks
+      const gAxis = document.createElementNS(ns,'g'); svgEl.appendChild(gAxis);
+      xTicks.forEach(t=>{ const x = xScale(t); const tick = document.createElementNS(ns,'line'); tick.setAttribute('x1',x);tick.setAttribute('x2',x);tick.setAttribute('y1',margin.top+h);tick.setAttribute('y2',margin.top+h+6);tick.setAttribute('stroke','#999'); gAxis.appendChild(tick); const lab = document.createElementNS(ns,'text'); lab.setAttribute('x',x);lab.setAttribute('y',margin.top+h+22);lab.setAttribute('text-anchor','middle');lab.setAttribute('fill','#666');lab.setAttribute('font-size','12');lab.textContent = formatTick(t); gAxis.appendChild(lab); });
+      yTicks.forEach(t=>{ const y = yScale(t); const tick = document.createElementNS(ns,'line'); tick.setAttribute('x1',margin.left-6);tick.setAttribute('x2',margin.left);tick.setAttribute('y1',y);tick.setAttribute('y2',y);tick.setAttribute('stroke','#999'); gAxis.appendChild(tick); const lab = document.createElementNS(ns,'text'); lab.setAttribute('x',margin.left-10);lab.setAttribute('y',y+4);lab.setAttribute('text-anchor','end');lab.setAttribute('fill','#666');lab.setAttribute('font-size','12');lab.textContent = formatTick(t); gAxis.appendChild(lab); });
+
+      // axis titles
+      const xTitle = document.createElementNS(ns,'text'); xTitle.setAttribute('x',margin.left + w/2); xTitle.setAttribute('y',margin.top + h + 46); xTitle.setAttribute('text-anchor','middle'); xTitle.setAttribute('fill','#222'); xTitle.setAttribute('font-weight','600'); xTitle.textContent = xKey; svgEl.appendChild(xTitle);
+      const yTitle = document.createElementNS(ns,'text'); yTitle.setAttribute('x',margin.left - 56); yTitle.setAttribute('y',margin.top + h/2); yTitle.setAttribute('text-anchor','middle'); yTitle.setAttribute('fill','#222'); yTitle.setAttribute('transform',`rotate(-90 ${margin.left - 56} ${margin.top + h/2})`); yTitle.setAttribute('font-weight','600'); yTitle.textContent = yKey; svgEl.appendChild(yTitle);
+
+      pts.forEach(p => {
+        const c = document.createElementNS(ns,'circle'); const cx = xScale(p.x); const cy = yScale(p.y);
+        c.setAttribute('cx',cx); c.setAttribute('cy',cy); c.setAttribute('r',5.5); c.setAttribute('fill','#1f77b4'); c.setAttribute('opacity',0.95);
+        c.addEventListener('mouseenter', (ev)=>{ tooltipEl.style.opacity='1'; tooltipEl.setAttribute('aria-hidden','false'); tooltipEl.innerHTML = `<strong>${escapeHtml(p.label)}</strong><br>${escapeHtml(xKey)}: ${p.x}<br>${escapeHtml(yKey)}: ${p.y}`; positionTooltip(ev); });
+        c.addEventListener('mousemove', (ev)=> positionTooltip(ev));
+        c.addEventListener('mouseleave', ()=>{ tooltipEl.style.opacity='0'; tooltipEl.setAttribute('aria-hidden','true'); });
+        svgEl.appendChild(c);
+      });
+    }
+
+    function positionTooltip(ev){ tooltip.style.left = (ev.clientX + 12) + 'px'; tooltip.style.top = (ev.clientY - 8) + 'px'; }
+
+    function niceTicks(min,max,count){ const span = max-min; if(span===0) return [min]; const step0 = span/(count-1); const mag = Math.pow(10,Math.floor(Math.log10(step0))); const norm = step0/mag; const nice = (norm<1.5?1: norm<3?2: norm<7?5:10)*mag; const start = Math.floor(min/nice)*nice; const stop = Math.ceil(max/nice)*nice; const ticks=[]; for(let v=start; v<=stop+1e-9; v+=nice) ticks.push(Number(parseFloat(v.toFixed(6)))); return ticks; }
+    function formatTick(v){ if(Math.abs(v)>=1000) return Math.round(v).toLocaleString(); return Number.isInteger(v)? v : Number(v.toFixed(2)); }
+    function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+  })();
+  </script>
+</body>
+</html>
